@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weight Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #444;
+        }
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        input {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #f4f4f4;
+            font-weight: bold;
+        }
+        td {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .highlight {
+            background-color: lightblue !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Weight Calculator</h1>
+        <label for="weight">Enter Total Meat Weight (g):</label>
+        <input type="number" id="weight" step="1" value="5000" oninput="syncWeights('g')">
+
+        <label for="weightLb">Enter Total Meat Weight (lb):</label>
+        <input type="number" id="weightLb" step="0.01" oninput="syncWeights('lb')">
+
+        <label for="weightOz">Enter Total Meat Weight (oz):</label>
+        <input type="number" id="weightOz" step="0.01" oninput="syncWeights('oz')">
+
+        <table id="results">
+            <thead>
+                <tr>
+                    <th>Select</th>
+                    <th>Ingredient</th>
+                    <th>Weight (g)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Results will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const baseWeights = [
+            { name: '花椒面', weight: 50 },
+            { name: '辣椒面', weight: 80 },
+            { name: '盐', weight: 120 },
+            { name: '糖', weight: 60 },
+            { name: '白酒', weight: 100 },
+            { name: '胡椒粉', weight: 30 },
+            { name: '鸡精', weight: 30 }
+        ];
+        const baseMeatWeight = 5000; // Base weight for ingredients
+
+        function syncWeights(unit) {
+            const weightInput = document.getElementById('weight');
+            const weightLbInput = document.getElementById('weightLb');
+            const weightOzInput = document.getElementById('weightOz');
+
+            let meatWeight = 0;
+
+            if (unit === 'g') {
+                meatWeight = parseFloat(weightInput.value) || 0;
+                weightLbInput.value = (meatWeight / 453.592).toFixed(2);
+                weightOzInput.value = (meatWeight / 28.3495).toFixed(2);
+            } else if (unit === 'lb') {
+                meatWeight = parseFloat(weightLbInput.value) * 453.592 || 0;
+                weightInput.value = meatWeight.toFixed(0);
+                weightOzInput.value = (meatWeight / 28.3495).toFixed(2);
+            } else if (unit === 'oz') {
+                meatWeight = parseFloat(weightOzInput.value) * 28.3495 || 0;
+                weightInput.value = meatWeight.toFixed(0);
+                weightLbInput.value = (meatWeight / 453.592).toFixed(2);
+            }
+
+            calculateWeights(meatWeight);
+        }
+
+        function calculateWeights(meatWeight) {
+            const scale = meatWeight / baseMeatWeight;
+            const resultsBody = document.querySelector('#results tbody');
+
+            // Clear previous results
+            resultsBody.innerHTML = '';
+
+            baseWeights.forEach((ingredient, index) => {
+                const updatedWeight = (ingredient.weight * scale).toFixed(2);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><input type="checkbox" onchange="toggleHighlight(this, ${index})"></td>
+                    <td>${ingredient.name}</td>
+                    <td>${updatedWeight}</td>
+                `;
+
+                resultsBody.appendChild(row);
+            });
+        }
+
+        function toggleHighlight(checkbox, index) {
+            const row = checkbox.parentElement.parentElement;
+            if (checkbox.checked) {
+                row.classList.add('highlight');
+            } else {
+                row.classList.remove('highlight');
+            }
+        }
+
+        // Initialize default calculation
+        calculateWeights(parseFloat(document.getElementById('weight').value));
+    </script>
+</body>
+</html>
